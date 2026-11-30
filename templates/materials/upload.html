@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Upload Materials | GetREAD-y</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8faff;
+            color: #172554;
+            min-height: 100vh;
+            padding: 50px 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
+        }
+
+        /* GetREAD-y Logo */
+        .logo {
+            color: #4f46e5;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+            margin-bottom: 30px;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #3730a3;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .upload-icon {
+            width: 55px;
+            height: 55px;
+            background: #eef2ff;
+            color: #4f46e5;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            color: #334155;
+            margin-bottom: 10px;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #fff;
+            color: #334155;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        input[type="file"] {
+            background: #f8faff;
+            cursor: pointer;
+        }
+
+        .help-text {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .errors {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .errors ul {
+            padding-left: 20px;
+        }
+
+        .submit-button {
+            width: 100%;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #3730a3;
+            transform: translateY(-1px);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .navigation a {
+            color: #4f46e5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .navigation a:hover {
+            color: #3730a3;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 15px;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            .logo {
+                margin-bottom: 22px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .navigation {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- GetREAD-y Branding -->
+        <div class="logo">GetREAD-y</div>
+
+        <div class="header">
+
+            <div class="upload-icon">
+                ↑
+            </div>
+
+            <h1>Upload Study Materials</h1>
+
+            <p>
+                Add your learning materials to GetREAD-y.
+                Upload PDF, Word, or PowerPoint documents
+                to start creating quizzes and practice exams.
+            </p>
+
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="form-group">
+
+                <label for="{{ form.title.id_for_label }}">
+                    Material Title
+                </label>
+
+                {{ form.title }}
+
+                <div class="errors">
+                    {{ form.title.errors }}
+                </div>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="{{ form.file.id_for_label }}">
+                    Select Your Document
+                </label>
+
+                {{ form.file }}
+
+                <p class="help-text">
+                    Choose a PDF, Word, or PowerPoint document.
+                </p>
+
+                <div class="errors">
+                    {{ form.file.errors }}
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-button">
+                Upload Material
+            </button>
+
+        </form>
+
+        <div class="navigation">
+
+            <a href="{% url 'my_materials' %}">
+                ← View My Materials
+            </a>
+
+            <a href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

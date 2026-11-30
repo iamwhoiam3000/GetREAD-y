@@ -1,0 +1,18 @@
+# Environment variables and API keys
+.env
+
+# Python virtual environment
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Django database
+db.sqlite3
+
+# Local uploaded files
+media/
+
+# Django collected static files
+staticfiles/

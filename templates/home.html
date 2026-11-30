@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GetREAD-y | Study Smarter</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8faff;
+            color: #172554;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 22px 8%;
+            background: white;
+        }
+
+        /* GetREAD-y Branding */
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #4f46e5;
+            line-height: 1.2;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 110px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: #4f46e5;
+        }
+
+        .hero p {
+            font-size: 18px;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto 30px;
+            line-height: 1.7;
+        }
+
+        .get-started-btn {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .get-started-btn:hover {
+            background: #3730a3;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+
+            .hero {
+                padding: 80px 20px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">GetREAD-y</div>
+    </nav>
+
+    <section class="hero">
+
+        <h1>
+            Study Smarter.<br>
+            Get <span>READ-y.</span>
+        </h1>
+
+        <p>
+            Turn your study materials into personalized
+            quizzes and practice exams with the help of AI.
+            Learn at your own pace and prepare with confidence.
+        </p>
+
+        <a href="{% url 'register' %}" class="get-started-btn">
+            Get Started
+        </a>
+
+    </section>
+
+    <footer>
+        © 2026 GetREAD-y. Study smarter. Test yourself. Get ready.
+    </footer>
+
+</body>
+</html>

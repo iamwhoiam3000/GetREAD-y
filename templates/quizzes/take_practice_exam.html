@@ -1,0 +1,410 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ exam.title }} | GetREAD-y</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7ff;
+            color: #1e293b;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        /* GetREAD-y Branding */
+        .top-navigation {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            color: #4f46e5;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        /* Exam Header */
+        .exam-header {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            border: 1px solid #e8eaf3;
+            margin-bottom: 22px;
+        }
+
+        .exam-header h1 {
+            font-size: 28px;
+            margin-bottom: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .exam-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Timer */
+        .timer-card {
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .timer-card h2 {
+            font-size: 16px;
+            color: #4338ca;
+            margin-bottom: 10px;
+        }
+
+        #timer {
+            font-size: 36px;
+            color: #3730a3;
+            font-weight: bold;
+        }
+
+        /* Questions */
+        .question-card {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e8eaf3;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .question-card h3 {
+            font-size: 16px;
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 15px;
+            font-weight: bold;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        .choice-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px 15px;
+            margin-bottom: 9px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1.5;
+            transition: 0.2s;
+        }
+
+        .choice-label:hover {
+            background: #f5f7ff;
+            border-color: #a5b4fc;
+        }
+
+        .choice-label input {
+            margin-top: 3px;
+            accent-color: #4f46e5;
+            flex-shrink: 0;
+        }
+
+        .text-answer {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            outline: none;
+        }
+
+        .text-answer:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+        }
+
+        /* Submission Section */
+        .submit-section {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border: 1px solid #e8eaf3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: white;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .back-button:hover {
+            background: #f1f5f9;
+        }
+
+        .submit-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 13px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: #4338ca;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .top-navigation {
+                margin-bottom: 22px;
+            }
+
+            .exam-header {
+                padding: 20px;
+            }
+
+            .exam-header h1 {
+                font-size: 23px;
+            }
+
+            .question-card {
+                padding: 18px;
+            }
+
+            #timer {
+                font-size: 30px;
+            }
+
+            .submit-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-section .back-button,
+            .submit-section .submit-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- GetREAD-y Branding -->
+        <div class="top-navigation">
+
+            <div class="logo">GetREAD-y</div>
+
+        </div>
+
+        <div class="exam-header">
+
+            <h1>{{ exam.title }}</h1>
+
+            <p>
+                Time Limit: {{ exam.time_limit }} minutes
+            </p>
+
+        </div>
+
+        <div class="timer-card">
+
+            <h2>Time Remaining</h2>
+
+            <h1 id="timer">Loading...</h1>
+
+        </div>
+
+        <form
+            method="POST"
+            action="{% url 'submit_practice_exam' attempt.id %}"
+            id="exam-form"
+        >
+
+            {% csrf_token %}
+
+            {% for question in questions %}
+
+                <div class="question-card">
+
+                    <h3>
+                        Question {{ forloop.counter }}
+                    </h3>
+
+                    <p class="question-text">
+                        {{ question.question_text }}
+                    </p>
+
+                    {% if question.choices %}
+
+                        {% for choice in question.choices %}
+
+                            <label class="choice-label">
+
+                                <input
+                                    type="radio"
+                                    name="question_{{ question.id }}"
+                                    value="{{ choice }}"
+                                >
+
+                                <span>{{ choice }}</span>
+
+                            </label>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <input
+                            type="text"
+                            name="question_{{ question.id }}"
+                            class="text-answer"
+                            placeholder="Enter your answer"
+                        >
+
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <!-- Back and Submit Buttons -->
+            <div class="submit-section">
+
+                <a
+                    href="{% url 'my_practice_exams' %}"
+                    class="back-button"
+                >
+                    Back to My Practice Exams
+                </a>
+
+                <button type="submit" class="submit-btn">
+                    Submit Exam
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <script>
+
+        // Get the exam deadline from Django
+        const deadline = Number("{{ deadline|floatformat:0 }}");
+
+        const timerDisplay = document.getElementById('timer');
+
+        const examForm = document.getElementById('exam-form');
+
+        // Prevent repeated automatic submissions
+        let examSubmitted = false;
+
+        function updateTimer() {
+
+            const currentTime = Date.now();
+
+            const remainingTime = deadline - currentTime;
+
+            if (remainingTime <= 0) {
+
+                timerDisplay.textContent = "Time's up!";
+
+                if (!examSubmitted) {
+
+                    examSubmitted = true;
+
+                    // Automatically submit the exam
+                    examForm.requestSubmit();
+
+                }
+
+                return;
+            }
+
+            const totalSeconds = Math.floor(
+                remainingTime / 1000
+            );
+
+            const minutes = Math.floor(
+                totalSeconds / 60
+            );
+
+            const seconds = totalSeconds % 60;
+
+            timerDisplay.textContent =
+                String(minutes).padStart(2, '0') +
+                ":" +
+                String(seconds).padStart(2, '0');
+
+        }
+
+        // Update the countdown immediately
+        updateTimer();
+
+        // Update the countdown every second
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        // Prevent repeated manual submissions
+        examForm.addEventListener('submit', function() {
+
+            if (examSubmitted) {
+                return;
+            }
+
+            examSubmitted = true;
+
+            clearInterval(timerInterval);
+
+        });
+
+    </script>
+
+</body>
+</html>

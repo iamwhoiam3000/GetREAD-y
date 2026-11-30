@@ -1,0 +1,788 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | GetREAD-y</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #ffffff;
+            padding: 32px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid #e5e7eb;
+            z-index: 10;
+        }
+
+        /* GetREAD-y Logo */
+        .logo {
+            color: #4f46e5;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            letter-spacing: -1px;
+            line-height: 1.2;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #64748b;
+            padding: 13px 16px;
+            margin-bottom: 9px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        /* Main content */
+        .main {
+            margin-left: 250px;
+            padding: 38px 45px;
+            width: calc(100% - 250px);
+            max-width: 1650px;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            font-weight: 750;
+            letter-spacing: -0.5px;
+        }
+
+        .profile {
+            background: #ffffff;
+            padding: 10px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .profile form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #3730a3;
+        }
+
+        /* Welcome section */
+        .welcome {
+            background: linear-gradient(120deg, #4338ca, #6366f1);
+            color: white;
+            padding: 38px;
+            border-radius: 18px;
+            margin-bottom: 38px;
+            box-shadow: 0 8px 22px rgba(79, 70, 229, 0.12);
+        }
+
+        .welcome h2 {
+            font-size: 27px;
+            margin-bottom: 9px;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome p {
+            color: #e0e7ff;
+            font-size: 14px;
+            max-width: 650px;
+        }
+
+        /* Section headings */
+        .section-title {
+            font-size: 20px;
+            font-weight: 750;
+            margin-bottom: 18px;
+            margin-top: 32px;
+            color: #1e293b;
+        }
+
+        /* Statistics */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 26px;
+            border-radius: 15px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            min-width: 0;
+        }
+
+        .card:hover,
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 22px rgba(15, 23, 42, 0.07);
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .card h2 {
+            font-size: 31px;
+            color: #4f46e5;
+            line-height: 1.2;
+            font-weight: 750;
+        }
+
+        .card p {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 9px;
+        }
+
+        /* Progress bars */
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #8b5cf6);
+            border-radius: 20px;
+            transition: width 0.6s ease;
+        }
+
+        .progress-label {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* Uploaded materials */
+        .materials-card {
+            grid-column: 1 / -1;
+        }
+
+        .materials-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .materials-total h2 {
+            font-size: 40px;
+            color: #4f46e5;
+        }
+
+        .materials-total p {
+            margin-top: 5px;
+        }
+
+        .file-breakdown {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        /* File type cards */
+        .file-type {
+            min-width: 120px;
+            padding: 17px 20px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .file-type:hover {
+            transform: translateY(-3px);
+        }
+
+        .file-type h4 {
+            font-size: 23px;
+        }
+
+        .file-type p {
+            margin-top: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* PDF */
+        .file-type.pdf {
+            background: #fff1f2;
+            border-color: #fecdd3;
+        }
+
+        .file-type.pdf h4 {
+            color: #e11d48;
+        }
+
+        /* DOCX */
+        .file-type.docx {
+            background: #eff6ff;
+            border-color: #bfdbfe;
+        }
+
+        .file-type.docx h4 {
+            color: #2563eb;
+        }
+
+        /* PPTX */
+        .file-type.pptx {
+            background: #fff7ed;
+            border-color: #fed7aa;
+        }
+
+        .file-type.pptx h4 {
+            color: #ea580c;
+        }
+
+        /* Performance sections */
+        .performance-section {
+            margin-bottom: 34px;
+        }
+
+        .performance-section .section-title {
+            margin-top: 30px;
+        }
+
+        /* Action cards */
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .action-card {
+            background: #ffffff;
+            padding: 27px;
+            border-radius: 15px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-card h2 {
+            font-size: 18px;
+            color: #1e293b;
+        }
+
+        .action-card p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 12px 0 20px;
+            line-height: 1.7;
+        }
+
+        .action-card a,
+        .card a {
+            display: inline-block;
+            background: #4f46e5;
+            color: white;
+            text-decoration: none;
+            padding: 10px 17px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .action-card a:hover,
+        .card a:hover {
+            background: #3730a3;
+        }
+
+        /* Tablet layout */
+        @media (max-width: 1100px) {
+            .main {
+                padding: 30px;
+            }
+
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .materials-card {
+                grid-column: 1 / -1;
+            }
+        }
+
+        /* Mobile layout */
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                padding: 18px;
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                padding: 10px 12px;
+                margin-bottom: 5px;
+            }
+
+            .main {
+                margin-left: 0;
+                width: 100%;
+                padding: 25px 20px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .cards,
+            .actions {
+                grid-template-columns: 1fr;
+            }
+
+            .materials-card {
+                grid-column: auto;
+            }
+
+            .materials-content {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main {
+                padding: 20px 15px;
+            }
+
+            .welcome {
+                padding: 25px;
+            }
+
+            .welcome h2 {
+                font-size: 23px;
+            }
+
+            .profile {
+                flex-wrap: wrap;
+            }
+
+            .file-breakdown {
+                width: 100%;
+            }
+
+            .file-type {
+                flex: 1;
+                min-width: 85px;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar navigation -->
+    <aside class="sidebar">
+
+        <div class="logo">GetREAD-y</div>
+
+        <a href="{% url 'dashboard' %}" class="active">Dashboard</a>
+        <a href="{% url 'my_materials' %}">My Materials</a>
+        <a href="{% url 'create_quiz' %}">Generate Quiz</a>
+        <a href="{% url 'my_practice_exams' %}">Practice Exams</a>
+        <a href="{% url 'my_results' %}">My Results</a>
+
+    </aside>
+
+    <!-- Main dashboard content -->
+    <main class="main">
+
+        <header class="topbar">
+
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+
+                Welcome, {{ request.user.username }}
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        Logout
+                    </button>
+                </form>
+
+            </div>
+
+        </header>
+
+        <!-- Welcome section -->
+        <section class="welcome">
+
+            <h2>Welcome back, {{ request.user.username }}!</h2>
+
+            <p>
+                Ready to continue your learning journey?
+                Keep practicing, track your progress, and achieve your goals.
+            </p>
+
+        </section>
+
+        <!-- Uploaded Materials -->
+        <h2 class="section-title">Uploaded Materials</h2>
+
+        <section class="cards">
+
+            <div class="card materials-card">
+
+                <div class="materials-content">
+
+                    <div class="materials-total">
+
+                        <h3>Total Study Materials</h3>
+
+                        <h2>{{ total_materials }}</h2>
+
+                        <p>
+                            Total study materials in your library
+                        </p>
+
+                    </div>
+
+                    <div class="file-breakdown">
+
+                        <div class="file-type pdf">
+                            <h4>{{ pdf_count }}</h4>
+                            <p>PDF Files</p>
+                        </div>
+
+                        <div class="file-type docx">
+                            <h4>{{ docx_count }}</h4>
+                            <p>DOCX Files</p>
+                        </div>
+
+                        <div class="file-type pptx">
+                            <h4>{{ pptx_count }}</h4>
+                            <p>PPTX Files</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Quiz Performance -->
+        <section class="performance-section">
+
+            <h2 class="section-title">Quiz Performance</h2>
+
+            <div class="cards">
+
+                <div class="card">
+
+                    <h3>Quizzes Completed</h3>
+
+                    <h2>{{ total_quizzes_completed }}</h2>
+
+                    <p>
+                        Total quizzes successfully submitted
+                    </p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Average Score</h3>
+
+                    <h2>{{ average_score }}%</h2>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            role="progressbar"
+                            aria-label="Average quiz score"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="{{ average_score }}"
+                            data-progress="{{ average_score }}"
+                        ></div>
+                    </div>
+
+                    <p class="progress-label">
+                        Your average quiz performance
+                    </p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Highest Score</h3>
+
+                    <h2>{{ highest_score }}%</h2>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            role="progressbar"
+                            aria-label="Highest quiz score"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="{{ highest_score }}"
+                            data-progress="{{ highest_score }}"
+                        ></div>
+                    </div>
+
+                    <p class="progress-label">
+                        Your best quiz performance
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Practice Exam Performance -->
+        <section class="performance-section">
+
+            <h2 class="section-title">
+                Practice Exam Performance
+            </h2>
+
+            <div class="cards">
+
+                <div class="card">
+
+                    <h3>Practice Exams Completed</h3>
+
+                    <h2>{{ total_practice_exams_completed }}</h2>
+
+                    <p>
+                        Total practice exams submitted
+                    </p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Average Practice Exam Score</h3>
+
+                    <h2>{{ average_practice_exam_score }}%</h2>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            role="progressbar"
+                            aria-label="Average practice exam score"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="{{ average_practice_exam_score }}"
+                            data-progress="{{ average_practice_exam_score }}"
+                        ></div>
+                    </div>
+
+                    <p class="progress-label">
+                        Your average exam performance
+                    </p>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>Highest Practice Exam Score</h3>
+
+                    <h2>{{ highest_practice_exam_score }}%</h2>
+
+                    <div class="progress-track">
+                        <div
+                            class="progress-fill"
+                            role="progressbar"
+                            aria-label="Highest practice exam score"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="{{ highest_practice_exam_score }}"
+                            data-progress="{{ highest_practice_exam_score }}"
+                        ></div>
+                    </div>
+
+                    <p class="progress-label">
+                        Your best practice exam result
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Main dashboard actions -->
+        <h2 class="section-title">Start Learning</h2>
+
+        <section class="actions">
+
+            <div class="action-card">
+
+                <h2>Upload Study Materials</h2>
+
+                <p>
+                    Upload PDF, Word, and PowerPoint documents to your
+                    personal study library. Keep your learning resources
+                    organized.
+                </p>
+
+                <a href="{% url 'upload_material' %}">
+                    Upload Materials
+                </a>
+
+            </div>
+
+            <div class="action-card">
+
+                <h2>Generate AI Quiz</h2>
+
+                <p>
+                    Transform your uploaded study materials into
+                    personalized quizzes using AI.
+                </p>
+
+                <a href="{% url 'create_quiz' %}">
+                    Create Quiz
+                </a>
+
+            </div>
+
+            <div class="action-card">
+
+                <h2>Practice Exams</h2>
+
+                <p>
+                    Test your knowledge with timed practice exams
+                    based on your uploaded learning materials.
+                </p>
+
+                <a href="{% url 'my_practice_exams' %}">
+                    Start Exam
+                </a>
+
+            </div>
+
+            <div class="action-card">
+
+                <h2>Track Your Progress</h2>
+
+                <p>
+                    Review your completed quizzes and practice exams
+                    to monitor your learning performance.
+                </p>
+
+                <a href="{% url 'my_results' %}">
+                    View Results
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Progress bar script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const progressBars = document.querySelectorAll(".progress-fill");
+
+            progressBars.forEach(function (bar) {
+
+                let progress = parseFloat(bar.dataset.progress);
+
+                if (isNaN(progress)) {
+                    progress = 0;
+                }
+
+                // Keep the progress value between 0 and 100
+                progress = Math.max(0, Math.min(100, progress));
+
+                bar.style.width = progress + "%";
+
+                bar.setAttribute("aria-valuenow", progress);
+
+            });
+
+        });
+    </script>
+
+</body>
+</html>
