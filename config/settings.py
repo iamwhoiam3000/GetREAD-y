@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     'accounts',
     'materials',
     'quizzes',
+    'converter',
 ]
 
 MIDDLEWARE = [

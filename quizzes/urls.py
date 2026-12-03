@@ -55,4 +55,16 @@ urlpatterns = [
         views.practice_exam_result,
         name='practice_exam_result'
     ),
+
+    path(
+    'practice-exams/attempt/<int:attempt_id>/print/',
+    views.print_practice_exam,
+    name='print_practice_exam'
+    ),
+
+    path(
+    'practice-exams/attempt/<int:attempt_id>/pdf/',
+    views.download_practice_exam_pdf,
+    name='download_practice_exam_pdf'
+    ),
 ]

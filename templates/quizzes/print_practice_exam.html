@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ exam.title }} | GetREAD-y Study Copy</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            color: #111827;
+            background: white;
+            padding: 30px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .logo {
+            color: #111827;
+            font-size: 23px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0 0 5px;
+        }
+
+        .subtitle {
+            color: #374151;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .exam-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: 1px solid #d1d5db;
+            margin-bottom: 25px;
+            font-size: 13px;
+        }
+
+        .exam-info div {
+            padding: 10px;
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        .exam-info div:nth-child(odd) {
+            border-right: 1px solid #d1d5db;
+        }
+
+        .exam-info div:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+
+        .question-card {
+            border: 1px solid #d1d5db;
+            padding: 18px;
+            margin-bottom: 15px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
+        .question-number {
+            color: #111827;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .question-text {
+            font-weight: bold;
+            margin: 0 0 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .choices {
+            padding-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        .choices li {
+            margin-bottom: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .correct-answer {
+            margin-bottom: 8px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .explanation {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .print-button {
+            background: white;
+            color: #111827;
+            border: 1px solid #9ca3af;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .print-button:hover {
+            background: #f3f4f6;
+        }
+
+        @media print {
+            @page {
+                size: A4;
+                margin: 18mm;
+            }
+
+            body {
+                padding: 0;
+                margin: 0;
+                background: white;
+                color: black;
+                font-size: 11px;
+            }
+
+            .container {
+                max-width: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .actions {
+                display: none !important;
+            }
+
+            .logo,
+            .question-number,
+            .subtitle {
+                color: black;
+            }
+
+            .exam-info,
+            .question-card {
+                border-color: #bdbdbd;
+            }
+
+            .question-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .exam-info div {
+                border-color: #bdbdbd;
+            }
+
+            * {
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 10px;
+            }
+
+            .exam-info {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-info div,
+            .exam-info div:nth-child(odd) {
+                border-right: none;
+                border-bottom: 1px solid #d1d5db;
+            }
+
+            .exam-info div:last-child {
+                border-bottom: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="actions">
+        <button class="print-button" onclick="window.print()">
+            Print Practice Exam
+        </button>
+    </div>
+
+    <div class="container">
+
+        <div class="header">
+            <div class="logo">GetREAD-y</div>
+
+            <h1>{{ exam.title }}</h1>
+
+            <p class="subtitle">
+                Practice Exam Study Copy
+            </p>
+        </div>
+
+        <div class="exam-info">
+
+            <div>
+                <strong>Total Questions:</strong>
+                {{ questions|length }}
+            </div>
+
+            <div>
+                <strong>Score:</strong>
+                {{ attempt.score }} / {{ attempt.total_questions }}
+            </div>
+
+            <div>
+                <strong>Percentage:</strong>
+                {{ attempt.percentage }}%
+            </div>
+
+            <div>
+                <strong>Completed:</strong>
+                {{ attempt.completed_at|date:"M d, Y" }}
+            </div>
+
+        </div>
+
+        {% for question in questions %}
+
+            <div class="question-card">
+
+                <div class="question-number">
+                    Question {{ forloop.counter }}:
+                </div>
+
+                <p class="question-text">
+                    {{ question.question_text }}
+                </p>
+
+                {% if question.choices %}
+
+                    <ol class="choices" type="A">
+                        {% for choice in question.choices %}
+                            <li>{{ choice }}</li>
+                        {% endfor %}
+                    </ol>
+
+                {% endif %}
+
+                <div class="correct-answer">
+                    <strong>Correct Answer:</strong>
+                    {{ question.correct_answer }}
+                </div>
+
+                <div class="explanation">
+                    <strong>Explanation:</strong>
+                    {{ question.explanation|default:"No explanation available." }}
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>No questions are available for this exam.</p>
+
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

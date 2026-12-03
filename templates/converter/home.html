@@ -1,0 +1,383 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Document Converter | GetREAD-y</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: #ffffff;
+            padding: 32px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid #e5e7eb;
+        }
+
+        .logo {
+            color: #4f46e5;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 45px;
+            letter-spacing: -1px;
+        }
+
+        .sidebar a {
+            display: block;
+            text-decoration: none;
+            color: #64748b;
+            padding: 13px 16px;
+            margin-bottom: 9px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 38px 45px;
+            max-width: 1200px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .converter-card {
+            background: #ffffff;
+            padding: 30px;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            max-width: 750px;
+        }
+
+        .converter-card h2 {
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+        }
+
+        select,
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            background: #ffffff;
+            font-size: 14px;
+        }
+
+        select:focus,
+        input:focus {
+            outline: 2px solid #c7d2fe;
+            border-color: #4f46e5;
+        }
+
+        .file-note {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 9px;
+            background: #4f46e5;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .convert-btn:hover {
+            background: #4338ca;
+        }
+
+        .convert-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .notice {
+            margin-top: 22px;
+            padding: 14px;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 9px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .message {
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .message.error {
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .logo {
+                margin-bottom: 15px;
+            }
+
+            .sidebar a {
+                display: inline-block;
+                margin-bottom: 5px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 18px;
+            }
+
+            .converter-card {
+                padding: 22px;
+            }
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: converter-spin 0.7s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        
+        @keyframes converter-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        .convert-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">GetREAD-y</div>
+
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'my_materials' %}">My Materials</a>
+        <a href="{% url 'create_quiz' %}">Generate Quiz</a>
+        <a href="{% url 'my_practice_exams' %}">Practice Exams</a>
+        <a href="{% url 'converter:home' %}" class="active">Document Converter</a>
+        <a href="{% url 'my_results' %}">My Results</a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="page-header">
+            <h1>Document Converter</h1>
+            <p>Convert your documents into different formats without leaving GetREAD-y.</p>
+        </header>
+
+        <section class="converter-card">
+
+            <h2>Convert Your Document</h2>
+
+            <p class="description">
+                Upload a document, select the conversion type, and download the converted file.
+            </p>
+
+            {% if messages %}
+            <div id="converter-messages">
+                {% for message in messages %}
+            <div class="message error">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+
+            <form method="POST" enctype="multipart/form-data" action="{% url 'converter:convert' %}">
+
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="conversion_type">Conversion Type</label>
+
+                    <select name="conversion_type" id="conversion_type" required>
+                        <option value="">Select conversion type</option>
+                        <option value="word_to_pdf">Word to PDF</option>
+                        <option value="pdf_to_word">PDF to Word</option>
+                        <option value="powerpoint_to_pdf">PowerPoint to PDF</option>
+                        <option value="pdf_to_powerpoint">PDF to PowerPoint</option>
+                        <option value="excel_to_pdf">Excel to PDF</option>
+                        <option value="pdf_to_excel">PDF to Excel</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="document">Choose Document</label>
+
+                    <input
+                        type="file"
+                        name="document"
+                        id="document"
+                        accept=".docx,.pdf,.pptx,.xlsx"
+                        required
+                    >
+
+                    <p class="file-note">
+                        Accepted formats: DOCX, PDF, PPTX, XLSX. Maximum file size: 20 MB.
+                    </p>
+                </div>
+
+                <button type="submit" class="convert-btn" id="convert-btn">
+                    <span id="button-text">Convert Document</span>
+                    <span id="loading-text" style="display: none;">
+                        <span class="spinner"></span>
+                        Converting...
+                    </span>
+                </button>
+
+            </form>
+
+            <div class="notice">
+                <strong>Privacy notice:</strong>
+                Uploaded and converted files are processed temporarily.
+                They will not be saved in your My Materials library.
+            </div>
+
+        </section>
+
+    </main>
+
+
+<script>
+    const conversionSelect = document.getElementById('conversion_type');
+    const documentInput = document.getElementById('document');
+    const messagesContainer = document.getElementById('converter-messages');
+
+    function clearOldMessages() {
+        if (messagesContainer) {
+            messagesContainer.remove();
+        }
+    }
+
+    conversionSelect.addEventListener('change', clearOldMessages);
+    documentInput.addEventListener('change', clearOldMessages);
+
+    // Loading indicator
+    const converterForm = document.querySelector('form');
+    const convertButton = document.getElementById('convert-btn');
+    const buttonText = document.getElementById('button-text');
+    const loadingText = document.getElementById('loading-text');
+    
+    function clearDownloadCookie() {
+        document.cookie = 'fileDownload=; Max-Age=0; path=/; SameSite=Lax';
+    }
+    
+    function resetConvertButton() {
+        convertButton.disabled = false;
+        buttonText.style.display = 'inline';
+        loadingText.style.display = 'none';
+    }
+    
+    converterForm.addEventListener('submit', function () {
+        if (!converterForm.checkValidity()) {
+            return;
+        }
+
+    clearDownloadCookie();
+
+    convertButton.disabled = true;
+    buttonText.style.display = 'none';
+    loadingText.style.display = 'inline';
+
+    const startedAt = Date.now();
+
+    const downloadTimer = setInterval(function () {
+        if (document.cookie.split('; ').includes('fileDownload=complete')) {
+            clearInterval(downloadTimer);
+            clearDownloadCookie();
+            resetConvertButton();
+        }
+
+        if (Date.now() - startedAt > 120000) {
+            clearInterval(downloadTimer);
+            resetConvertButton();
+        }
+    }, 300);
+});
+</script>
+
+</body>
+</html>

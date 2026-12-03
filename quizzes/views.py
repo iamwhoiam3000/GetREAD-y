@@ -18,6 +18,25 @@ from .models import (
 from .grading import calculate_quiz_score
 from datetime import timedelta
 
+from io import BytesIO
+
+from django.http import HttpResponse
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    SimpleDocTemplate,
+    Paragraph,
+    Spacer,
+    Table,
+    TableStyle,
+    KeepTogether
+)
+from xml.sax.saxutils import escape
+
 from .gemini_service import (
     generate_quiz_questions,
     validate_question_grounding
@@ -619,10 +638,13 @@ def practice_exam_result(request, attempt_id):
         'question'
     ).all()
 
+    questions = attempt.exam.questions.all()
+
     context = {
         'attempt': attempt,
         'exam': attempt.exam,
         'answers': answers,
+        'questions': questions,
     }
 
     return render(
@@ -631,6 +653,242 @@ def practice_exam_result(request, attempt_id):
         context
     )
 
+@login_required
+def print_practice_exam(request, attempt_id):
+
+    attempt = get_object_or_404(
+        ExamAttempt,
+        id=attempt_id,
+        user=request.user,
+        completed_at__isnull=False
+    )
+
+    exam = attempt.exam
+
+    questions = exam.questions.all()
+
+    context = {
+        'attempt': attempt,
+        'exam': exam,
+        'questions': questions,
+    }
+
+    return render(
+        request,
+        'quizzes/print_practice_exam.html',
+        context
+    )
+
+
+@login_required
+def download_practice_exam_pdf(request, attempt_id):
+
+    attempt = get_object_or_404(
+        ExamAttempt,
+        id=attempt_id,
+        user=request.user,
+        completed_at__isnull=False
+    )
+
+    exam = attempt.exam
+    questions = exam.questions.all()
+
+    buffer = BytesIO()
+
+    document = SimpleDocTemplate(
+        buffer,
+        pagesize=A4,
+        rightMargin=18 * mm,
+        leftMargin=18 * mm,
+        topMargin=18 * mm,
+        bottomMargin=18 * mm
+    )
+
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        'ExamTitle',
+        parent=styles['Title'],
+        fontName='Helvetica-Bold',
+        fontSize=19,
+        leading=24,
+        textColor=colors.HexColor('#4f46e5'),
+        alignment=TA_CENTER,
+        spaceAfter=8
+    )
+
+    subtitle_style = ParagraphStyle(
+        'Subtitle',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=14,
+        textColor=colors.HexColor('#64748b'),
+        alignment=TA_CENTER,
+        spaceAfter=20
+    )
+
+    question_style = ParagraphStyle(
+        'Question',
+        parent=styles['Normal'],
+        fontName='Helvetica-Bold',
+        fontSize=11,
+        leading=16,
+        spaceAfter=8
+    )
+
+    choice_style = ParagraphStyle(
+        'Choice',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=14,
+        leftIndent=12,
+        spaceAfter=4
+    )
+
+    answer_style = ParagraphStyle(
+        'CorrectAnswer',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=15,
+        spaceBefore=8,
+        spaceAfter=8
+    )
+
+    explanation_style = ParagraphStyle(
+        'Explanation',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=15
+    )
+
+    info_style = ParagraphStyle(
+        'ExamInfo',
+        parent=styles['Normal'],
+        fontSize=10,
+        leading=15
+    )
+
+    story = []
+
+    story.append(Paragraph("GetREAD-y", title_style))
+    story.append(
+        Paragraph(
+            escape(exam.title) + " - Study Copy",
+            subtitle_style
+        )
+    )
+
+    info_data = [
+        [
+            Paragraph(
+                f"<b>Total Questions:</b> {questions.count()}",
+                info_style
+            ),
+            Paragraph(
+                f"<b>Score:</b> {attempt.score} / {attempt.total_questions}",
+                info_style
+            )
+        ],
+        [
+            Paragraph(
+                f"<b>Percentage:</b> {attempt.percentage}%",
+                info_style
+            ),
+            Paragraph(
+                f"<b>Completed:</b> {attempt.completed_at.strftime('%b %d, %Y')}",
+                info_style
+            )
+        ]
+    ]
+
+    info_table = Table(
+        info_data,
+        colWidths=[87 * mm, 87 * mm]
+    )
+
+    info_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
+        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
+        ('INNERGRID', (0, 0), (-1, -1), 0.3, colors.HexColor('#e2e8f0')),
+        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+
+    story.append(info_table)
+    story.append(Spacer(1, 20))
+
+    for index, question in enumerate(questions, start=1):
+
+        question_content = []
+
+        question_content.append(
+            Paragraph(
+                f"Question {index}: {escape(question.question_text)}",
+                question_style
+            )
+        )
+
+        if question.choices:
+
+            for choice_index, choice in enumerate(question.choices):
+
+                letter = chr(65 + choice_index)
+
+                question_content.append(
+                    Paragraph(
+                        f"{letter}. {escape(str(choice))}",
+                        choice_style
+                    )
+                )
+
+        correct_answer = Paragraph(
+            f"<b>Correct Answer:</b> {escape(str(question.correct_answer))}",
+            answer_style
+        )
+
+        explanation = Paragraph(
+            f"<b>Explanation:</b> {escape(str(question.explanation or 'No explanation available.'))}",
+            explanation_style
+        )
+
+        question_content.append(correct_answer)
+        question_content.append(explanation)
+
+        question_table = Table(
+            [[question_content]],
+            colWidths=[174 * mm]
+        )
+
+        question_table.setStyle(TableStyle([
+            ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#e2e8f0')),
+            ('BACKGROUND', (0, 0), (-1, -1), colors.white),
+            ('LEFTPADDING', (0, 0), (-1, -1), 12),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 12),
+            ('TOPPADDING', (0, 0), (-1, -1), 12),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ]))
+
+        story.append(KeepTogether([question_table]))
+        story.append(Spacer(1, 12))
+
+    document.build(story)
+
+    pdf = buffer.getvalue()
+    buffer.close()
+
+    response = HttpResponse(
+        pdf,
+        content_type='application/pdf'
+    )
+
+    response['Content-Disposition'] = (
+        f'attachment; filename="practice_exam_{attempt.id}.pdf"'
+    )
+
+    return response
 
 @login_required
 def my_results(request):

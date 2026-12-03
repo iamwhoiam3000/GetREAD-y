@@ -199,6 +199,40 @@
             background: #f1f5f9;
         }
 
+                .actions-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .actions-dropdown select {
+            appearance: none;
+            -webkit-appearance: none;
+            background: white;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 38px 12px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .actions-dropdown::after {
+            content: "▼";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 10px;
+            pointer-events: none;
+        }
+
+        .actions-dropdown select:focus {
+            outline: 2px solid #a5b4fc;
+            outline-offset: 2px;
+        }
+
         @media (max-width: 600px) {
             body {
                 padding: 25px 15px;
@@ -317,18 +351,47 @@
         {% endfor %}
 
         <div class="navigation">
-
+            
+            <div class="actions-dropdown">
+                <select id="examActions" onchange="handleExamAction(this.value)">
+                    <option value="">Exam Actions</option>
+                    <option value="print">Print Practice Exam</option>
+                    <option value="pdf">Download as PDF</option>
+                </select>
+            </div>
+            
             <a href="{% url 'my_practice_exams' %}" class="btn btn-primary">
                 Back to Practice Exams
             </a>
-
+            
             <a href="{% url 'dashboard' %}" class="btn btn-secondary">
                 Back to Dashboard
             </a>
-
         </div>
 
     </div>
 
+    <script>
+    function handleExamAction(action) {
+        
+        if (!action) {
+            return;
+        }
+        
+        if (action === "print") {
+            window.open(
+                "{% url 'print_practice_exam' attempt.id %}",
+                "_blank"
+            );
+        }
+
+        if (action === "pdf") {
+            window.location.href =
+                "{% url 'download_practice_exam_pdf' attempt.id %}";
+        }
+
+        document.getElementById("examActions").value = "";
+    }
+    </script>
 </body>
 </html>

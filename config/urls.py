@@ -127,6 +127,8 @@ urlpatterns = [
     path('materials/', include('materials.urls')),
 
     path('quizzes/', include('quizzes.urls')),
+
+    path('converter/', include('converter.urls')),
 ]
 
 
