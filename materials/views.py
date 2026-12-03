@@ -1,14 +1,23 @@
+import logging
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import FileResponse
 from django.http import FileResponse, HttpResponse
+from django.core.files.base import ContentFile
 
 from .forms import StudyMaterialForm
-from .models import StudyMaterial
+from .models import StudyMaterial, StudySummary, StudyVisualization
+from .visualization_generator import (
+    generate_educational_diagram,
+    generate_anatomy_diagram,
+    detect_visualization_type
+)
+from quizzes.gemini_service import generate_study_summary
 from .document_reader import extract_text
 
+logger = logging.getLogger(__name__)
 
 @login_required
 def upload_material(request):
@@ -157,3 +166,141 @@ def preview_material(request, material_id):
         as_attachment=False,
         filename=material.file.name.split('/')[-1]
     )
+
+@login_required
+def generate_material_summary(request, material_id):
+
+    if request.method != 'POST':
+        return redirect('material_details', material_id=material_id)
+
+    material = get_object_or_404(
+        StudyMaterial,
+        id=material_id,
+        user=request.user
+    )
+
+    # Check whether a summary already exists
+    if StudySummary.objects.filter(material=material).exists():
+        messages.info(
+            request,
+            "A study summary already exists for this material."
+        )
+        return redirect('material_details', material_id=material.id)
+
+    # Check whether extracted text is available
+    if not material.extracted_text.strip():
+        messages.error(
+            request,
+            "No readable text is available to summarize."
+        )
+        return redirect('material_details', material_id=material.id)
+
+    try:
+
+        summary_text = generate_study_summary(
+            material.extracted_text
+        )
+
+        StudySummary.objects.create(
+            material=material,
+            content=summary_text
+        )
+
+        messages.success(
+            request,
+            "Your AI study summary was generated successfully!"
+        )
+
+    except Exception:
+        messages.error(
+            request,
+            "We couldn't generate your study summary. Please try again later."
+        )
+
+    return redirect('material_details', material_id=material.id)
+
+
+@login_required
+def generate_material_visualization(request, material_id):
+
+    if request.method != 'POST':
+        return redirect('material_details', material_id=material_id)
+
+    material = get_object_or_404(
+        StudyMaterial,
+        id=material_id,
+        user=request.user
+    )
+
+    # A study summary is required
+    if not hasattr(material, 'summary'):
+        messages.error(
+            request,
+            "Please generate your AI study summary first."
+        )
+        return redirect('material_details', material_id=material.id)
+
+    try:
+
+        summary = material.summary.content
+        
+        visualization_type = detect_visualization_type(
+            material.title,
+            summary
+        )
+        
+        if visualization_type == "anatomy":
+            
+            image_buffer = generate_anatomy_diagram(
+                material.title,
+                summary
+            )
+            
+        else:
+            
+            image_buffer = generate_educational_diagram(
+                material.title,
+                summary
+            )
+
+        visualization = material.visualizations.first()
+
+        if visualization:
+            visualization.image.delete(save=False)
+
+            visualization.title = f"{material.title} - Study Diagram"
+            visualization.visualization_type = 'diagram'
+            visualization.prompt = "Programmatically generated from the saved study summary."
+
+        else:
+            visualization = StudyVisualization(
+                material=material,
+                title=f"{material.title} - Study Diagram",
+                visualization_type='diagram',
+                prompt="Programmatically generated from the saved study summary."
+            )
+
+        visualization.image.save(
+            f"material_{material.id}_diagram.png",
+            ContentFile(image_buffer.getvalue()),
+            save=True
+        )
+
+        messages.success(
+            request,
+            "Your educational visualization was generated successfully!"
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Failed to generate visualization for material %s",
+            material.id
+        )
+
+        messages.error(
+            request,
+            "We couldn't generate your visualization. Please try again."
+        )
+
+    return redirect('material_details', material_id=material.id)

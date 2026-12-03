@@ -304,6 +304,127 @@
 
         </div>
 
+        <!-- AI Study Summary -->
+
+        <div class="details-card">
+
+            <h2 class="section-title">
+                AI Study Summary
+            </h2>
+
+            {% if material.summary %}
+
+                <div class="extracted-content">
+                    {{ material.summary.content|linebreaks }}
+                </div>
+
+                <p style="color: #64748b; font-size: 13px; margin-top: 15px;">
+                    Generated on:
+                    {{ material.summary.generated_at|date:"F d, Y - h:i A" }}
+                </p>
+
+            {% elif material.extracted_text %}
+
+                <p style="color: #64748b; font-size: 14px; line-height: 1.7; margin-bottom: 20px;">
+                    Generate an AI-powered study summary based on
+                    the extracted content of this document.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'generate_material_summary' material.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-primary">
+                        Generate AI Summary
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-content">
+                    A study summary cannot be generated because
+                    this document has no readable extracted text.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <!-- Educational Visualization -->
+
+        <div class="details-card">
+
+            <h2 class="section-title">
+                Educational Visualization
+            </h2>
+
+            {% if material.visualizations.exists %}
+
+                {% for visualization in material.visualizations.all %}
+
+                    <h3>{{ visualization.title }}</h3>
+
+                    <img
+                        src="{{ visualization.image.url }}"
+                        alt="{{ visualization.title }}"
+                        style="
+                            width: 100%;
+                            max-width: 900px;
+                            display: block;
+                            margin: 20px auto;
+                            border-radius: 12px;
+                        "
+                    >
+
+                    <p style="color: #64748b; font-size: 13px;">
+                        Generated on:
+                        {{ visualization.generated_at|date:"F d, Y - h:i A" }}
+                    </p>
+
+                    <form method="POST"
+                    action="{% url 'generate_material_visualization' material.id %}"
+                    style="margin-top: 20px;">
+                    
+                    {% csrf_token %}
+                    
+                    <button type="submit" class="btn btn-primary">
+                        Regenerate Visualization
+                    </button>
+                
+                </form>
+
+                {% endfor %}
+
+            {% elif material.summary %}
+
+                <p style="color: #64748b; font-size: 14px; line-height: 1.7; margin-bottom: 20px;">
+                    Create an educational diagram based on your saved study summary.
+                </p>
+
+                <form method="POST"
+                      action="{% url 'generate_material_visualization' material.id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-primary">
+                        Generate Visualization
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="empty-content">
+                    Please generate your AI Study Summary first
+                    before creating an educational visualization.
+                </div>
+
+            {% endif %}
+
+        </div>
+
         <!-- Navigation -->
 
         <div class="action-buttons">

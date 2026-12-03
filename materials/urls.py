@@ -39,4 +39,16 @@ urlpatterns = [
         views.preview_material,
         name='preview_material'
     ),
+    
+    path(
+        'my-materials/<int:material_id>/generate-summary/',
+        views.generate_material_summary,
+        name='generate_material_summary'
+        ),
+
+    path(
+        'my-materials/<int:material_id>/generate-visualization/',
+        views.generate_material_visualization,
+        name='generate_material_visualization'
+    ),
 ]

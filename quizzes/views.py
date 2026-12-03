@@ -680,6 +680,7 @@ def print_practice_exam(request, attempt_id):
     )
 
 
+
 @login_required
 def download_practice_exam_pdf(request, attempt_id):
 
@@ -712,7 +713,7 @@ def download_practice_exam_pdf(request, attempt_id):
         fontName='Helvetica-Bold',
         fontSize=19,
         leading=24,
-        textColor=colors.HexColor('#4f46e5'),
+        textColor=colors.HexColor('#111827'),
         alignment=TA_CENTER,
         spaceAfter=8
     )
@@ -722,7 +723,7 @@ def download_practice_exam_pdf(request, attempt_id):
         parent=styles['Normal'],
         fontSize=10,
         leading=14,
-        textColor=colors.HexColor('#64748b'),
+        textColor=colors.HexColor('#374151'),
         alignment=TA_CENTER,
         spaceAfter=20
     )
@@ -761,64 +762,16 @@ def download_practice_exam_pdf(request, attempt_id):
         leading=15
     )
 
-    info_style = ParagraphStyle(
-        'ExamInfo',
-        parent=styles['Normal'],
-        fontSize=10,
-        leading=15
-    )
-
     story = []
 
     story.append(Paragraph("GetREAD-y", title_style))
+
     story.append(
         Paragraph(
             escape(exam.title) + " - Study Copy",
             subtitle_style
         )
     )
-
-    info_data = [
-        [
-            Paragraph(
-                f"<b>Total Questions:</b> {questions.count()}",
-                info_style
-            ),
-            Paragraph(
-                f"<b>Score:</b> {attempt.score} / {attempt.total_questions}",
-                info_style
-            )
-        ],
-        [
-            Paragraph(
-                f"<b>Percentage:</b> {attempt.percentage}%",
-                info_style
-            ),
-            Paragraph(
-                f"<b>Completed:</b> {attempt.completed_at.strftime('%b %d, %Y')}",
-                info_style
-            )
-        ]
-    ]
-
-    info_table = Table(
-        info_data,
-        colWidths=[87 * mm, 87 * mm]
-    )
-
-    info_table.setStyle(TableStyle([
-        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#f8fafc')),
-        ('BOX', (0, 0), (-1, -1), 0.5, colors.HexColor('#e2e8f0')),
-        ('INNERGRID', (0, 0), (-1, -1), 0.3, colors.HexColor('#e2e8f0')),
-        ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-        ('LEFTPADDING', (0, 0), (-1, -1), 10),
-        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
-        ('TOPPADDING', (0, 0), (-1, -1), 8),
-        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
-    ]))
-
-    story.append(info_table)
-    story.append(Spacer(1, 20))
 
     for index, question in enumerate(questions, start=1):
 
@@ -863,7 +816,7 @@ def download_practice_exam_pdf(request, attempt_id):
         )
 
         question_table.setStyle(TableStyle([
-            ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#e2e8f0')),
+            ('BOX', (0, 0), (-1, -1), 0.6, colors.HexColor('#bdbdbd')),
             ('BACKGROUND', (0, 0), (-1, -1), colors.white),
             ('LEFTPADDING', (0, 0), (-1, -1), 12),
             ('RIGHTPADDING', (0, 0), (-1, -1), 12),

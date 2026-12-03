@@ -50,27 +50,6 @@
             margin: 0;
         }
 
-        .exam-info {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            border: 1px solid #d1d5db;
-            margin-bottom: 25px;
-            font-size: 13px;
-        }
-
-        .exam-info div {
-            padding: 10px;
-            border-bottom: 1px solid #d1d5db;
-        }
-
-        .exam-info div:nth-child(odd) {
-            border-right: 1px solid #d1d5db;
-        }
-
-        .exam-info div:nth-last-child(-n+2) {
-            border-bottom: none;
-        }
-
         .question-card {
             border: 1px solid #d1d5db;
             padding: 18px;
@@ -164,18 +143,10 @@
                 color: black;
             }
 
-            .exam-info,
             .question-card {
                 border-color: #bdbdbd;
-            }
-
-            .question-card {
                 break-inside: avoid;
                 page-break-inside: avoid;
-            }
-
-            .exam-info div {
-                border-color: #bdbdbd;
             }
 
             * {
@@ -191,20 +162,6 @@
 
             .container {
                 padding: 10px;
-            }
-
-            .exam-info {
-                grid-template-columns: 1fr;
-            }
-
-            .exam-info div,
-            .exam-info div:nth-child(odd) {
-                border-right: none;
-                border-bottom: 1px solid #d1d5db;
-            }
-
-            .exam-info div:last-child {
-                border-bottom: none;
             }
         }
     </style>
@@ -228,30 +185,6 @@
             <p class="subtitle">
                 Practice Exam Study Copy
             </p>
-        </div>
-
-        <div class="exam-info">
-
-            <div>
-                <strong>Total Questions:</strong>
-                {{ questions|length }}
-            </div>
-
-            <div>
-                <strong>Score:</strong>
-                {{ attempt.score }} / {{ attempt.total_questions }}
-            </div>
-
-            <div>
-                <strong>Percentage:</strong>
-                {{ attempt.percentage }}%
-            </div>
-
-            <div>
-                <strong>Completed:</strong>
-                {{ attempt.completed_at|date:"M d, Y" }}
-            </div>
-
         </div>
 
         {% for question in questions %}
